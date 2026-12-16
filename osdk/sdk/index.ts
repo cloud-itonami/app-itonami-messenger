@@ -12,7 +12,9 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   BrowserDeliveryHost,
+  RepositoryAnchor,
   MessengerSession,
+  SekaiShushuDomain,
   OtehonDeliveryHost,
   PasskeySeal,
   PrivateMessage,

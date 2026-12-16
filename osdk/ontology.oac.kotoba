@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-messenger")
   (:iri-base "https://itonami.cloud/ns/itonami-messenger#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-messenger/MessengerSession
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-messenger/DomainGovernedArtifact])
-    (:primary-key :itonami-messenger/sessionId)
-    (:required [:itonami-messenger/sessionId :itonami-messenger/participantAid :itonami-messenger/participantBid :itonami-messenger/isActive :itonami-messenger/messageCount])
-    (:invariant "For any MessengerSession, participantAId != participantBId and isActive implies no conflicting session exists for the same participant pair.")
-    (:meaning "Enforces that a messenger session cannot have more than one active participant pair at a time."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-messenger/entityId)
+    (:required [:itonami-messenger/entityId :itonami-messenger/sessionLabel :itonami-messenger/isActive :itonami-messenger/participantCount :itonami-messenger/sessionKeyDigest])
+    (:invariant "forall m in session.messages: m.isRevoked == true or m.deliveryConfidence <= 0.5")
+    (:meaning "Enforces that a MessengerSession cannot transition to isActive=false while any associated PrivateMessage has isRevoked=false and deliveryCon"))
 
   (class :itonami-messenger/PrivateMessage
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-messenger/DomainGovernedArtifact])
-    (:primary-key :itonami-messenger/messageId)
-    (:required [:itonami-messenger/messageId :itonami-messenger/sessionId :itonami-messenger/senderId :itonami-messenger/recipientId :itonami-messenger/sentAt :itonami-messenger/isRevoked :itonami-messenger/payloadSizeBytes :itonami-messenger/hostId :itonami-messenger/snapshotHostId])
-    (:invariant "For any PrivateMessage, if isRevoked was true at any prior timestamp, it must remain true.")
-    (:meaning "Ensures that once a PrivateMessage is revoked, it cannot be un-revoked."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-messenger/entityId)
+    (:required [:itonami-messenger/entityId :itonami-messenger/messageDigest :itonami-messenger/sentAt :itonami-messenger/isRevoked :itonami-messenger/payloadSizeBytes :itonami-messenger/deliveryConfidence])
+    (:invariant "seal.validationDigest == sha256(host.egressPermitted + host.registeredAt)")
+    (:meaning "Guarantees that a PasskeySeal's validationDigest must match the SHA-256 digest of the host's current egressPermitted state and registration"))
 
   (class :itonami-messenger/BrowserDeliveryHost
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-messenger/DomainGovernedArtifact])
-    (:primary-key :itonami-messenger/hostId)
-    (:required [:itonami-messenger/hostId :itonami-messenger/browserEndpoint :itonami-messenger/lastHeartbeat :itonami-messenger/isOnline :itonami-messenger/deliveryLatencyMs :itonami-messenger/otehonHostId])
-    (:invariant "For any PasskeySeal, isValid can transition from true to false but the seal record itself is immutable after creation.")
-    (:meaning "Guarantees that a PasskeySeal, once applied, cannot be modified or removed."))
-
-  (class :itonami-messenger/PasskeySeal
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-messenger/DomainGovernedArtifact])
-    (:primary-key :itonami-messenger/sealId)
-    (:required [:itonami-messenger/sealId :itonami-messenger/messageId :itonami-messenger/sealAlgorithm :itonami-messenger/sealedAt :itonami-messenger/isValid])
-    (:invariant "For any SnapshotHost, snapshotVersion at any new capture must be strictly greater than the previous value.")
-    (:meaning "Ensures snapshot versions on a SnapshotHost always increase monotonically."))
-
-  (class :itonami-messenger/SnapshotHost
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-messenger/DomainGovernedArtifact])
-    (:primary-key :itonami-messenger/snapshotHostId)
-    (:required [:itonami-messenger/snapshotHostId :itonami-messenger/snapshotVersion :itonami-messenger/lastSnapshotAt :itonami-messenger/storageUsedBytes :itonami-messenger/isArchiving])
-    (:invariant "For any BrowserDeliveryHost, isOnline is true only if lastHeartbeat is within the configured timeout window.")
-    (:meaning "Validates that a BrowserDeliveryHost must have a recent heartbeat to be considered online."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-messenger/entityId)
+    (:required [:itonami-messenger/entityId :itonami-messenger/hostLabel :itonami-messenger/registeredAt :itonami-messenger/connectionLatencyMs])
+    (:invariant "if snapshot.isImmutable then no mutation of snapshot.capturedAt or snapshot.recordCount")
+    (:meaning "Ensures that once a SnapshotHost record has isImmutable=true, no further writes to its capturedAt or recordCount properties are permitted."))
 
   (class :itonami-messenger/OtehonDeliveryHost
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-messenger/DomainGovernedArtifact])
-    (:primary-key :itonami-messenger/otehonHostId)
-    (:required [:itonami-messenger/otehonHostId :itonami-messenger/protocolVersion :itonami-messenger/routingMode :itonami-messenger/messagesRouted :itonami-messenger/lastActiveAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-messenger/entityId)
+    (:required [:itonami-messenger/entityId :itonami-messenger/hostLabel :itonami-messenger/registeredAt :itonami-messenger/isOperational :itonami-messenger/throughputCapacity])
+    (:invariant "forall s in host.passkeySeals: s.isValid == false or host.egressPermitted == true")
+    (:meaning "Enforces Green-Cross ADR-2608130100 by requiring that any BrowserDeliveryHost with egressPermitted=false must not have any active PasskeySea"))
+
+  (class :itonami-messenger/PasskeySeal
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-messenger/entityId)
+    (:required [:itonami-messenger/entityId :itonami-messenger/sealDigest :itonami-messenger/sealedAt :itonami-messenger/isValid])
+    (:invariant "sum(peer.connectionLatencyMs for peer in otehonHost.browserPeers) <= otehonHost.throughputCapacity")
+    (:meaning "Ensures that the aggregate throughputCapacity of all BrowserDeliveryHost peers linked to an OtehonDeliveryHost does not exceed the host's de"))
+
+  (class :itonami-messenger/SnapshotHost
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-messenger/entityId)
+    (:required [:itonami-messenger/entityId :itonami-messenger/snapshotLabel :itonami-messenger/capturedAt :itonami-messenger/isImmutable :itonami-messenger/recordCount])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A delivery host implementing the Otehon protocol for local and remote message routing."))
+    (:meaning "A host that captures and stores point-in-time snapshots of messenger session state for audit and recovery."))
 
   (relation :itonami-messenger/sessionMessages
     (:from :itonami-messenger/MessengerSession)
     (:to :itonami-messenger/PrivateMessage)
-    (:foreign-key :itonami-messenger/sessionId))
+    (:foreign-key :itonami-messenger/entityId))
 
-  (relation :itonami-messenger/messagePasskeySeal
+  (relation :itonami-messenger/messageDeliveryHosts
     (:from :itonami-messenger/PrivateMessage)
-    (:to :itonami-messenger/PasskeySeal)
-    (:foreign-key :itonami-messenger/messageId))
+    (:to :itonami-messenger/BrowserDeliveryHost)
+    (:foreign-key :itonami-messenger/entityId))
 
-  (relation :itonami-messenger/hostDeliversMessage
+  (relation :itonami-messenger/hostPasskeySeals
     (:from :itonami-messenger/BrowserDeliveryHost)
-    (:to :itonami-messenger/PrivateMessage)
-    (:foreign-key :itonami-messenger/hostId))
+    (:to :itonami-messenger/PasskeySeal)
+    (:foreign-key :itonami-messenger/entityId))
 
-  (relation :itonami-messenger/snapshotTracksMessage
-    (:from :itonami-messenger/SnapshotHost)
-    (:to :itonami-messenger/PrivateMessage)
-    (:foreign-key :itonami-messenger/snapshotHostId))
+  (relation :itonami-messenger/sessionSnapshotHosts
+    (:from :itonami-messenger/MessengerSession)
+    (:to :itonami-messenger/SnapshotHost)
+    (:foreign-key :itonami-messenger/entityId))
 
-  (relation :itonami-messenger/otehonRoutesViaHost
+  (relation :itonami-messenger/otehonHostBrowserPeers
     (:from :itonami-messenger/OtehonDeliveryHost)
     (:to :itonami-messenger/BrowserDeliveryHost)
-    (:foreign-key :itonami-messenger/otehonHostId))
+    (:foreign-key :itonami-messenger/entityId))
+
+  (cross-relation :itonami-messenger/itonamiMessengerToRepositoryAnchor
+    (:from :itonami-messenger/MessengerSession)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-messenger/repositoryAnchorId))
+
+  (cross-relation :itonami-messenger/itonamiMessengerToCanonicalParent
+    (:from :itonami-messenger/MessengerSession)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-messenger/canonicalTargetId))
 
   (action :itonami-messenger/create-messenger-session
     (:target :itonami-messenger/MessengerSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Establishes a new encrypted messaging session between two participants."))
+    (:meaning "Creates a new messenger session with initial participant enrollment and key material generation."))
 
   (action :itonami-messenger/revoke-private-message
     (:target :itonami-messenger/PrivateMessage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a private message as revoked, triggering snapshot-based revocation propagation."))
-
-  (action :itonami-messenger/apply-passkey-seal
-    (:target :itonami-messenger/PasskeySeal)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Applies a cryptographic passkey seal to a private message for authentication and integrity verification."))
-
-  (action :itonami-messenger/capture-snapshot
-    (:target :itonami-messenger/SnapshotHost)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Takes a point-in-time snapshot of message state for audit and revocation tracking."))
+    (:meaning "Marks a private message as revoked, preventing further delivery to registered hosts."))
 
   (action :itonami-messenger/register-browser-delivery-host
     (:target :itonami-messenger/BrowserDeliveryHost)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new browser-based delivery host endpoint for message routing."))
+    (:meaning "Registers a new browser-based delivery host endpoint for message relay."))
+
+  (action :itonami-messenger/apply-passkey-seal
+    (:target :itonami-messenger/PasskeySeal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies a cryptographic passkey seal to bind a credential to a delivery host."))
+
+  (action :itonami-messenger/capture-snapshot
+    (:target :itonami-messenger/SnapshotHost)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Captures a point-in-time immutable snapshot of messenger session state."))
 
 )

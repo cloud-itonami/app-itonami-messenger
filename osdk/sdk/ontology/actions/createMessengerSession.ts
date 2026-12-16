@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createMessengerSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace createMessengerSession {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,26 +53,32 @@ export namespace createMessengerSession {
       nullable: false;
       type: 'boolean';
     };
-    messageCount: {
-      displayName: 'MessageCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    participantCount: {
+      displayName: 'ParticipantCount';
+      multiplicity: false;
+      nullable: false;
       type: 'integer';
     };
-    participantAid: {
-      displayName: 'ParticipantAid';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    participantBid: {
-      displayName: 'ParticipantBid';
+    sessionKeyDigest: {
+      displayName: 'SessionKeyDigest';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    sessionId: {
-      displayName: 'SessionId';
+    sessionLabel: {
+      displayName: 'SessionLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,12 +98,16 @@ export namespace createMessengerSession {
   };
 
   /**
-   * Establishes a new encrypted messaging session between two participants.
+   * Creates a new messenger session with initial participant enrollment and key material generation.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -93,13 +115,15 @@ export namespace createMessengerSession {
 
     readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly messageCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly participantAid: ActionParam.PrimitiveType<'string'>;
+    readonly participantCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly participantBid: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sessionId: ActionParam.PrimitiveType<'string'>;
+    readonly sessionKeyDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sessionLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace createMessengerSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Establishes a new encrypted messaging session between two participants.
+     * Creates a new messenger session with initial participant enrollment and key material generation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createMessengerSession.Params,
@@ -124,28 +148,31 @@ export namespace createMessengerSession {
 }
 
 /**
- * Establishes a new encrypted messaging session between two participants.
+ * Creates a new messenger session with initial participant enrollment and key material generation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"integer">} [messageCount]
- * @param {ActionParam.PrimitiveType<"string">} participantAid
- * @param {ActionParam.PrimitiveType<"string">} participantBid
- * @param {ActionParam.PrimitiveType<"string">} sessionId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} participantCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sessionKeyDigest]
+ * @param {ActionParam.PrimitiveType<"string">} sessionLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createMessengerSession extends ActionDefinition<createMessengerSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createMessengerSession';
-    description: 'Establishes a new encrypted messaging session between two participants.';
+    description: 'Creates a new messenger session with initial participant enrollment and key material generation.';
     displayName: 'Create Messenger Session';
     modifiedEntities: {
       MessengerSession: {

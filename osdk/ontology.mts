@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-messenger under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,23 @@ export const objMessengerSession = defineObject({
   apiName: "MessengerSession",
   displayName: "Messenger Session",
   pluralDisplayName: "Messenger Sessions",
-  description: "A persistent session representing an authenticated messaging context between participants.",
-  primaryKeyPropertyApiName: "sessionId",
-  titlePropertyApiName: "sessionId",
+  description: "A governed session record that binds two participants for private message exchange.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    sessionId: str(),
-    participantAid: str(),
-    participantBid: str(),
+    entityId: str(),
+    sessionLabel: str(),
     isActive: bool(),
-    messageCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    participantCount: int(),
+    sessionKeyDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,24 +154,24 @@ export const objPrivateMessage = defineObject({
   apiName: "PrivateMessage",
   displayName: "Private Message",
   pluralDisplayName: "Private Messages",
-  description: "An encrypted message unit exchanged within a messenger session, sealed via passkey or browser delivery.",
-  primaryKeyPropertyApiName: "messageId",
-  titlePropertyApiName: "messageId",
+  description: "An encrypted message artifact exchanged within a messenger session.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    messageId: str(),
-    sessionId: str(),
-    senderId: str(),
-    recipientId: str(),
+    entityId: str(),
+    messageDigest: str(),
     sentAt: ts(),
     isRevoked: bool(),
     payloadSizeBytes: int(),
-    hostId: str(),
-    snapshotHostId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    deliveryConfidence: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,67 +181,22 @@ export const objBrowserDeliveryHost = defineObject({
   apiName: "BrowserDeliveryHost",
   displayName: "Browser Delivery Host",
   pluralDisplayName: "Browser Delivery Hosts",
-  description: "A host entity responsible for routing and delivering messages to browser-based recipients.",
-  primaryKeyPropertyApiName: "hostId",
-  titlePropertyApiName: "hostId",
+  description: "A browser-based delivery endpoint registered to receive and relay private messages.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    hostId: str(),
-    browserEndpoint: str(),
-    lastHeartbeat: ts(),
-    isOnline: bool(),
-    deliveryLatencyMs: dbl(),
-    otehonHostId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPasskeySeal = defineObject({
-  apiName: "PasskeySeal",
-  displayName: "Passkey Seal",
-  pluralDisplayName: "Passkey Seals",
-  description: "A cryptographic seal applied to a message using a passkey for authentication and integrity.",
-  primaryKeyPropertyApiName: "sealId",
-  titlePropertyApiName: "sealId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    sealId: str(),
-    messageId: str(),
-    sealAlgorithm: str(),
-    sealedAt: ts(),
-    isValid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSnapshotHost = defineObject({
-  apiName: "SnapshotHost",
-  displayName: "Snapshot Host",
-  pluralDisplayName: "Snapshot Hosts",
-  description: "An entity that maintains point-in-time snapshots of message state for revocation and audit purposes.",
-  primaryKeyPropertyApiName: "snapshotHostId",
-  titlePropertyApiName: "snapshotHostId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    snapshotHostId: str(),
-    snapshotVersion: int(),
-    lastSnapshotAt: ts(),
-    storageUsedBytes: int(),
-    isArchiving: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    hostLabel: str(),
+    registeredAt: ts(),
+    connectionLatencyMs: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,20 +206,74 @@ export const objOtehonDeliveryHost = defineObject({
   apiName: "OtehonDeliveryHost",
   displayName: "Otehon Delivery Host",
   pluralDisplayName: "Otehon Delivery Hosts",
-  description: "A delivery host implementing the Otehon protocol for local and remote message routing.",
-  primaryKeyPropertyApiName: "otehonHostId",
-  titlePropertyApiName: "otehonHostId",
+  description: "A server-side delivery host managed by the Otehon runtime for message relay.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    otehonHostId: str(),
-    protocolVersion: str(),
-    routingMode: str(),
-    messagesRouted: int(),
-    lastActiveAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    hostLabel: str(),
+    registeredAt: ts(),
+    isOperational: bool(),
+    throughputCapacity: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPasskeySeal = defineObject({
+  apiName: "PasskeySeal",
+  displayName: "Passkey Seal",
+  pluralDisplayName: "Passkey Seals",
+  description: "A cryptographic seal artifact that binds a passkey credential to a delivery host for authenticated message delivery.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sealDigest: str(),
+    sealedAt: ts(),
+    isValid: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSnapshotHost = defineObject({
+  apiName: "SnapshotHost",
+  displayName: "Snapshot Host",
+  pluralDisplayName: "Snapshot Hosts",
+  description: "A host that captures and stores point-in-time snapshots of messenger session state for audit and recovery.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    snapshotLabel: str(),
+    capturedAt: ts(),
+    isImmutable: bool(),
+    recordCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -243,22 +299,22 @@ export const linkSessionMessages = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "sessionId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkMessagePasskeySeal = defineLink({
-  apiName: "messagePasskeySeal",
+export const linkMessageDeliveryHosts = defineLink({
+  apiName: "messageDeliveryHosts",
   one: {
     object: objPrivateMessage,
     metadata: {
-      apiName: "seals",
-      displayName: "seals",
-      pluralDisplayName: "seals",
+      apiName: "browserHosts",
+      displayName: "browserHosts",
+      pluralDisplayName: "browserHosts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPasskeySeal,
+    object: objBrowserDeliveryHost,
     metadata: {
       apiName: "message",
       displayName: "message",
@@ -266,89 +322,135 @@ export const linkMessagePasskeySeal = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "messageId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkHostDeliversMessage = defineLink({
-  apiName: "hostDeliversMessage",
+export const linkHostPasskeySeals = defineLink({
+  apiName: "hostPasskeySeals",
   one: {
     object: objBrowserDeliveryHost,
     metadata: {
-      apiName: "deliveredMessages",
-      displayName: "deliveredMessages",
-      pluralDisplayName: "deliveredMessages",
+      apiName: "passkeySeals",
+      displayName: "passkeySeals",
+      pluralDisplayName: "passkeySeals",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPrivateMessage,
+    object: objPasskeySeal,
     metadata: {
-      apiName: "deliveryHost",
-      displayName: "deliveryHost",
-      pluralDisplayName: "deliveryHost",
+      apiName: "host",
+      displayName: "host",
+      pluralDisplayName: "host",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "hostId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSnapshotTracksMessage = defineLink({
-  apiName: "snapshotTracksMessage",
+export const linkSessionSnapshotHosts = defineLink({
+  apiName: "sessionSnapshotHosts",
   one: {
+    object: objMessengerSession,
+    metadata: {
+      apiName: "snapshotHosts",
+      displayName: "snapshotHosts",
+      pluralDisplayName: "snapshotHosts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objSnapshotHost,
     metadata: {
-      apiName: "trackedMessages",
-      displayName: "trackedMessages",
-      pluralDisplayName: "trackedMessages",
+      apiName: "session",
+      displayName: "session",
+      pluralDisplayName: "session",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objPrivateMessage,
-    metadata: {
-      apiName: "snapshotHost",
-      displayName: "snapshotHost",
-      pluralDisplayName: "snapshotHost",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "snapshotHostId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkOtehonRoutesViaHost = defineLink({
-  apiName: "otehonRoutesViaHost",
+export const linkOtehonHostBrowserPeers = defineLink({
+  apiName: "otehonHostBrowserPeers",
   one: {
     object: objOtehonDeliveryHost,
     metadata: {
-      apiName: "routedHosts",
-      displayName: "routedHosts",
-      pluralDisplayName: "routedHosts",
+      apiName: "browserPeers",
+      displayName: "browserPeers",
+      pluralDisplayName: "browserPeers",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objBrowserDeliveryHost,
     metadata: {
-      apiName: "routingHost",
-      displayName: "routingHost",
-      pluralDisplayName: "routingHost",
+      apiName: "otehonHost",
+      displayName: "otehonHost",
+      pluralDisplayName: "otehonHost",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "otehonHostId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiMessengerToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiMessengerGovernedRecords",
+      displayName: "itonamiMessengerGovernedRecords",
+      pluralDisplayName: "itonamiMessengerGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMessengerSession,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiMessengerToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiMessengerDomainItems",
+      displayName: "itonamiMessengerDomainItems",
+      pluralDisplayName: "itonamiMessengerDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMessengerSession,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCreateMessengerSession = defineCreateObjectAction({
   objectType: objMessengerSession,
   apiName: "create-messenger-session",
   displayName: "Create Messenger Session",
-  description: "Establishes a new encrypted messaging session between two participants.",
+  description: "Creates a new messenger session with initial participant enrollment and key material generation.",
   status: "active",
   parameterConfiguration: {
-    sessionId: reqStr(),
-    participantAid: reqStr(),
-    participantBid: reqStr(),
+    entityId: reqStr(),
+    sessionLabel: reqStr(),
     isActive: reqBool(),
+    participantCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,51 +463,13 @@ export const actionRevokePrivateMessage = defineCreateObjectAction({
   objectType: objPrivateMessage,
   apiName: "revoke-private-message",
   displayName: "Revoke Private Message",
-  description: "Marks a private message as revoked, triggering snapshot-based revocation propagation.",
+  description: "Marks a private message as revoked, preventing further delivery to registered hosts.",
   status: "active",
   parameterConfiguration: {
-    messageId: reqStr(),
-    sessionId: reqStr(),
-    senderId: reqStr(),
-    recipientId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApplyPasskeySeal = defineCreateObjectAction({
-  objectType: objPasskeySeal,
-  apiName: "apply-passkey-seal",
-  displayName: "Apply Passkey Seal",
-  description: "Applies a cryptographic passkey seal to a private message for authentication and integrity verification.",
-  status: "active",
-  parameterConfiguration: {
-    sealId: reqStr(),
-    messageId: reqStr(),
-    sealAlgorithm: reqStr(),
-    sealedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCaptureSnapshot = defineCreateObjectAction({
-  objectType: objSnapshotHost,
-  apiName: "capture-snapshot",
-  displayName: "Capture Snapshot",
-  description: "Takes a point-in-time snapshot of message state for audit and revocation tracking.",
-  status: "active",
-  parameterConfiguration: {
-    snapshotHostId: reqStr(),
-    snapshotVersion: reqInt(),
-    lastSnapshotAt: reqTs(),
-    storageUsedBytes: reqInt(),
+    entityId: reqStr(),
+    messageDigest: reqStr(),
+    sentAt: reqTs(),
+    isRevoked: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +482,51 @@ export const actionRegisterBrowserDeliveryHost = defineCreateObjectAction({
   objectType: objBrowserDeliveryHost,
   apiName: "register-browser-delivery-host",
   displayName: "Register Browser Delivery Host",
-  description: "Registers a new browser-based delivery host endpoint for message routing.",
+  description: "Registers a new browser-based delivery host endpoint for message relay.",
   status: "active",
   parameterConfiguration: {
-    hostId: reqStr(),
-    browserEndpoint: reqStr(),
-    lastHeartbeat: reqTs(),
-    isOnline: reqBool(),
+    entityId: reqStr(),
+    hostLabel: reqStr(),
+    registeredAt: reqTs(),
+    connectionLatencyMs: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionApplyPasskeySeal = defineCreateObjectAction({
+  objectType: objPasskeySeal,
+  apiName: "apply-passkey-seal",
+  displayName: "Apply Passkey Seal",
+  description: "Applies a cryptographic passkey seal to bind a credential to a delivery host.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sealDigest: reqStr(),
+    sealedAt: reqTs(),
+    isValid: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCaptureSnapshot = defineCreateObjectAction({
+  objectType: objSnapshotHost,
+  apiName: "capture-snapshot",
+  displayName: "Capture Snapshot",
+  description: "Captures a point-in-time immutable snapshot of messenger session state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    snapshotLabel: reqStr(),
+    capturedAt: reqTs(),
+    isImmutable: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

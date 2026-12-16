@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyPasskeySeal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace applyPasskeySeal {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -38,17 +50,23 @@ export namespace applyPasskeySeal {
     isValid: {
       displayName: 'IsValid';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    messageId: {
-      displayName: 'MessageId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    sealAlgorithm: {
-      displayName: 'SealAlgorithm';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sealDigest: {
+      displayName: 'SealDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -58,12 +76,6 @@ export namespace applyPasskeySeal {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    sealId: {
-      displayName: 'SealId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +92,30 @@ export namespace applyPasskeySeal {
   };
 
   /**
-   * Applies a cryptographic passkey seal to a private message for authentication and integrity verification.
+   * Applies a cryptographic passkey seal to bind a credential to a delivery host.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isValid?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isValid: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly messageId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sealAlgorithm: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sealDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly sealedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly sealId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace applyPasskeySeal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Applies a cryptographic passkey seal to a private message for authentication and integrity verification.
+     * Applies a cryptographic passkey seal to bind a credential to a delivery host.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyPasskeySeal.Params,
@@ -124,28 +140,30 @@ export namespace applyPasskeySeal {
 }
 
 /**
- * Applies a cryptographic passkey seal to a private message for authentication and integrity verification.
+ * Applies a cryptographic passkey seal to bind a credential to a delivery host.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isValid]
- * @param {ActionParam.PrimitiveType<"string">} messageId
- * @param {ActionParam.PrimitiveType<"string">} sealAlgorithm
+ * @param {ActionParam.PrimitiveType<"boolean">} isValid
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sealDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} sealedAt
- * @param {ActionParam.PrimitiveType<"string">} sealId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface applyPasskeySeal extends ActionDefinition<applyPasskeySeal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyPasskeySeal';
-    description: 'Applies a cryptographic passkey seal to a private message for authentication and integrity verification.';
+    description: 'Applies a cryptographic passkey seal to bind a credential to a delivery host.';
     displayName: 'Apply Passkey Seal';
     modifiedEntities: {
       PasskeySeal: {

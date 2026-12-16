@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PrivateMessage } from './PrivateMessage.js';
+import type { PasskeySeal } from './PasskeySeal.js';
 import type { OtehonDeliveryHost } from './OtehonDeliveryHost.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,31 +19,39 @@ import type {
 
 export namespace BrowserDeliveryHost {
   export type PropertyKeys =
-    | 'browserEndpoint'
+    | 'canonicalTargetId'
+    | 'connectionLatencyMs'
     | 'createdAt'
-    | 'deliveryLatencyMs'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hostId'
-    | 'isOnline'
-    | 'lastHeartbeat'
-    | 'otehonHostId'
+    | 'hostLabel'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deliveredMessages: PrivateMessage.ObjectSet;
-    readonly routingHost: $SingleLinkAccessor<OtehonDeliveryHost>;
+    readonly message: $SingleLinkAccessor<PrivateMessage>;
+    readonly otehonHost: $SingleLinkAccessor<OtehonDeliveryHost>;
+    readonly passkeySeals: PasskeySeal.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BrowserEndpoint'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly browserEndpoint: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConnectionLatencyMs'
+     */
+    readonly connectionLatencyMs: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -52,15 +61,15 @@ export namespace BrowserDeliveryHost {
     /**
      *   property status: active
      *
-     *   display name: 'DeliveryLatencyMs'
-     */
-    readonly deliveryLatencyMs: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -76,27 +85,27 @@ export namespace BrowserDeliveryHost {
     /**
      *   property status: active
      *
-     *   display name: 'HostId'
+     *   display name: 'HostLabel'
      */
-    readonly hostId: $PropType['string'];
+    readonly hostLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsOnline'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isOnline: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastHeartbeat'
+     *   display name: 'RegisteredAt'
      */
-    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OtehonHostId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly otehonHostId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +139,16 @@ export interface BrowserDeliveryHost extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'BrowserDeliveryHost';
-  primaryKeyApiName: 'hostId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: BrowserDeliveryHost.ObjectSet;
     props: BrowserDeliveryHost.Props;
     linksType: BrowserDeliveryHost.Links;
     strictProps: BrowserDeliveryHost.StrictProps;
-    requiredProps: 'hostId';
+    requiredProps: 'entityId';
     apiName: 'BrowserDeliveryHost';
-    description: 'A host entity responsible for routing and delivering messages to browser-based recipients.';
+    description: 'A browser-based delivery endpoint registered to receive and relay private messages.';
     displayName: 'Browser Delivery Host';
     icon: {
       type: 'blueprint';
@@ -148,25 +157,32 @@ export interface BrowserDeliveryHost extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deliveredMessages: $ObjectMetadata.Link<PrivateMessage, true>;
-      routingHost: $ObjectMetadata.Link<OtehonDeliveryHost, false>;
+      message: $ObjectMetadata.Link<PrivateMessage, false>;
+      otehonHost: $ObjectMetadata.Link<OtehonDeliveryHost, false>;
+      passkeySeals: $ObjectMetadata.Link<PasskeySeal, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'hostId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BrowserEndpoint'
+       *   display name: 'CanonicalTargetId'
        */
-      browserEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConnectionLatencyMs'
+       */
+      connectionLatencyMs: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,15 +192,15 @@ export interface BrowserDeliveryHost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeliveryLatencyMs'
-       */
-      deliveryLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +216,27 @@ export interface BrowserDeliveryHost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HostId'
+       *   display name: 'HostLabel'
        */
-      hostId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      hostLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsOnline'
+       *   display name: 'OntologyVerificationState'
        */
-      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastHeartbeat'
+       *   display name: 'RegisteredAt'
        */
-      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OtehonHostId'
+       *   display name: 'RepositoryAnchorId'
        */
-      otehonHostId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +252,7 @@ export interface BrowserDeliveryHost extends $ObjectTypeDefinition {
     };
     rid: 'ri.BrowserDeliveryHost';
     status: 'ACTIVE';
-    titleProperty: 'hostId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +262,7 @@ export const BrowserDeliveryHost = {
   type: 'object',
   apiName: 'BrowserDeliveryHost',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'hostId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.BrowserDeliveryHost',

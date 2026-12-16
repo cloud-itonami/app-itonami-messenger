@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PrivateMessage } from './PrivateMessage.js';
+import type { MessengerSession } from './MessengerSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,38 @@ import type {
 
 export namespace SnapshotHost {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'capturedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isArchiving'
-    | 'lastSnapshotAt'
-    | 'snapshotHostId'
-    | 'snapshotVersion'
-    | 'storageUsedBytes'
+    | 'isImmutable'
+    | 'ontologyVerificationState'
+    | 'recordCount'
+    | 'repositoryAnchorId'
+    | 'snapshotLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly trackedMessages: PrivateMessage.ObjectSet;
+    readonly session: $SingleLinkAccessor<MessengerSession>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapturedAt'
+     */
+    readonly capturedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +64,12 @@ export namespace SnapshotHost {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -61,33 +82,33 @@ export namespace SnapshotHost {
     /**
      *   property status: active
      *
-     *   display name: 'IsArchiving'
+     *   display name: 'IsImmutable'
      */
-    readonly isArchiving: $PropType['boolean'] | undefined;
+    readonly isImmutable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSnapshotAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSnapshotAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotHostId'
+     *   display name: 'RecordCount'
      */
-    readonly snapshotHostId: $PropType['string'];
+    readonly recordCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly snapshotVersion: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageUsedBytes'
+     *   display name: 'SnapshotLabel'
      */
-    readonly storageUsedBytes: $PropType['integer'] | undefined;
+    readonly snapshotLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +142,16 @@ export interface SnapshotHost extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SnapshotHost';
-  primaryKeyApiName: 'snapshotHostId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SnapshotHost.ObjectSet;
     props: SnapshotHost.Props;
     linksType: SnapshotHost.Links;
     strictProps: SnapshotHost.StrictProps;
-    requiredProps: 'snapshotHostId';
+    requiredProps: 'entityId';
     apiName: 'SnapshotHost';
-    description: 'An entity that maintains point-in-time snapshots of message state for revocation and audit purposes.';
+    description: 'A host that captures and stores point-in-time snapshots of messenger session state for audit and recovery.';
     displayName: 'Snapshot Host';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,30 @@ export interface SnapshotHost extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      trackedMessages: $ObjectMetadata.Link<PrivateMessage, true>;
+      session: $ObjectMetadata.Link<MessengerSession, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'snapshotHostId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapturedAt'
+       */
+      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,6 +199,12 @@ export interface SnapshotHost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -178,33 +217,33 @@ export interface SnapshotHost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsArchiving'
+       *   display name: 'IsImmutable'
        */
-      isArchiving: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSnapshotAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSnapshotAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotHostId'
+       *   display name: 'RecordCount'
        */
-      snapshotHostId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      snapshotVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageUsedBytes'
+       *   display name: 'SnapshotLabel'
        */
-      storageUsedBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      snapshotLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface SnapshotHost extends $ObjectTypeDefinition {
     };
     rid: 'ri.SnapshotHost';
     status: 'ACTIVE';
-    titleProperty: 'snapshotHostId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const SnapshotHost = {
   type: 'object',
   apiName: 'SnapshotHost',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'snapshotHostId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SnapshotHost',

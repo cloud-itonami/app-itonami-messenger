@@ -17,23 +17,32 @@ import type {
 
 export namespace OtehonDeliveryHost {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastActiveAt'
-    | 'messagesRouted'
-    | 'otehonHostId'
-    | 'protocolVersion'
-    | 'routingMode'
+    | 'hostLabel'
+    | 'isOperational'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'throughputCapacity'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly routedHosts: BrowserDeliveryHost.ObjectSet;
+    readonly browserPeers: BrowserDeliveryHost.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +58,12 @@ export namespace OtehonDeliveryHost {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -61,33 +76,39 @@ export namespace OtehonDeliveryHost {
     /**
      *   property status: active
      *
-     *   display name: 'LastActiveAt'
+     *   display name: 'HostLabel'
      */
-    readonly lastActiveAt: $PropType['timestamp'] | undefined;
+    readonly hostLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MessagesRouted'
+     *   display name: 'IsOperational'
      */
-    readonly messagesRouted: $PropType['integer'] | undefined;
+    readonly isOperational: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OtehonHostId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly otehonHostId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProtocolVersion'
+     *   display name: 'RegisteredAt'
      */
-    readonly protocolVersion: $PropType['string'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoutingMode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly routingMode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ThroughputCapacity'
+     */
+    readonly throughputCapacity: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +142,16 @@ export interface OtehonDeliveryHost extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OtehonDeliveryHost';
-  primaryKeyApiName: 'otehonHostId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OtehonDeliveryHost.ObjectSet;
     props: OtehonDeliveryHost.Props;
     linksType: OtehonDeliveryHost.Links;
     strictProps: OtehonDeliveryHost.StrictProps;
-    requiredProps: 'otehonHostId';
+    requiredProps: 'entityId';
     apiName: 'OtehonDeliveryHost';
-    description: 'A delivery host implementing the Otehon protocol for local and remote message routing.';
+    description: 'A server-side delivery host managed by the Otehon runtime for message relay.';
     displayName: 'Otehon Delivery Host';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface OtehonDeliveryHost extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      routedHosts: $ObjectMetadata.Link<BrowserDeliveryHost, true>;
+      browserPeers: $ObjectMetadata.Link<BrowserDeliveryHost, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'otehonHostId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,6 +193,12 @@ export interface OtehonDeliveryHost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -178,33 +211,39 @@ export interface OtehonDeliveryHost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastActiveAt'
+       *   display name: 'HostLabel'
        */
-      lastActiveAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      hostLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MessagesRouted'
+       *   display name: 'IsOperational'
        */
-      messagesRouted: $PropertyDef<'integer', 'nullable', 'single'>;
+      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OtehonHostId'
+       *   display name: 'OntologyVerificationState'
        */
-      otehonHostId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProtocolVersion'
+       *   display name: 'RegisteredAt'
        */
-      protocolVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoutingMode'
+       *   display name: 'RepositoryAnchorId'
        */
-      routingMode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ThroughputCapacity'
+       */
+      throughputCapacity: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface OtehonDeliveryHost extends $ObjectTypeDefinition {
     };
     rid: 'ri.OtehonDeliveryHost';
     status: 'ACTIVE';
-    titleProperty: 'otehonHostId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const OtehonDeliveryHost = {
   type: 'object',
   apiName: 'OtehonDeliveryHost',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'otehonHostId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OtehonDeliveryHost',

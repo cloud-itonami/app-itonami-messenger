@@ -2,9 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MessengerSession } from './MessengerSession.js';
-import type { PasskeySeal } from './PasskeySeal.js';
 import type { BrowserDeliveryHost } from './BrowserDeliveryHost.js';
-import type { SnapshotHost } from './SnapshotHost.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,30 +18,34 @@ import type {
 
 export namespace PrivateMessage {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deliveryConfidence'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hostId'
     | 'isRevoked'
-    | 'messageId'
+    | 'messageDigest'
+    | 'ontologyVerificationState'
     | 'payloadSizeBytes'
-    | 'recipientId'
-    | 'senderId'
+    | 'repositoryAnchorId'
     | 'sentAt'
-    | 'sessionId'
-    | 'snapshotHostId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deliveryHost: $SingleLinkAccessor<BrowserDeliveryHost>;
-    readonly seals: PasskeySeal.ObjectSet;
+    readonly browserHosts: BrowserDeliveryHost.ObjectSet;
     readonly session: $SingleLinkAccessor<MessengerSession>;
-    readonly snapshotHost: $SingleLinkAccessor<SnapshotHost>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,9 +55,21 @@ export namespace PrivateMessage {
     /**
      *   property status: active
      *
+     *   display name: 'DeliveryConfidence'
+     */
+    readonly deliveryConfidence: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -71,21 +85,21 @@ export namespace PrivateMessage {
     /**
      *   property status: active
      *
-     *   display name: 'HostId'
-     */
-    readonly hostId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsRevoked'
      */
     readonly isRevoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MessageId'
+     *   display name: 'MessageDigest'
      */
-    readonly messageId: $PropType['string'];
+    readonly messageDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,33 +109,15 @@ export namespace PrivateMessage {
     /**
      *   property status: active
      *
-     *   display name: 'RecipientId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recipientId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SenderId'
-     */
-    readonly senderId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SentAt'
      */
     readonly sentAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SessionId'
-     */
-    readonly sessionId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SnapshotHostId'
-     */
-    readonly snapshotHostId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -155,16 +151,16 @@ export interface PrivateMessage extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PrivateMessage';
-  primaryKeyApiName: 'messageId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PrivateMessage.ObjectSet;
     props: PrivateMessage.Props;
     linksType: PrivateMessage.Links;
     strictProps: PrivateMessage.StrictProps;
-    requiredProps: 'messageId';
+    requiredProps: 'entityId';
     apiName: 'PrivateMessage';
-    description: 'An encrypted message unit exchanged within a messenger session, sealed via passkey or browser delivery.';
+    description: 'An encrypted message artifact exchanged within a messenger session.';
     displayName: 'Private Message';
     icon: {
       type: 'blueprint';
@@ -173,21 +169,25 @@ export interface PrivateMessage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deliveryHost: $ObjectMetadata.Link<BrowserDeliveryHost, false>;
-      seals: $ObjectMetadata.Link<PasskeySeal, true>;
+      browserHosts: $ObjectMetadata.Link<BrowserDeliveryHost, true>;
       session: $ObjectMetadata.Link<MessengerSession, false>;
-      snapshotHost: $ObjectMetadata.Link<SnapshotHost, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'messageId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +197,21 @@ export interface PrivateMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DeliveryConfidence'
+       */
+      deliveryConfidence: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,21 +227,21 @@ export interface PrivateMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HostId'
-       */
-      hostId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsRevoked'
        */
       isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MessageId'
+       *   display name: 'MessageDigest'
        */
-      messageId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      messageDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,33 +251,15 @@ export interface PrivateMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RecipientId'
+       *   display name: 'RepositoryAnchorId'
        */
-      recipientId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SenderId'
-       */
-      senderId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SentAt'
        */
       sentAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SessionId'
-       */
-      sessionId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SnapshotHostId'
-       */
-      snapshotHostId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -281,7 +275,7 @@ export interface PrivateMessage extends $ObjectTypeDefinition {
     };
     rid: 'ri.PrivateMessage';
     status: 'ACTIVE';
-    titleProperty: 'messageId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -291,7 +285,7 @@ export const PrivateMessage = {
   type: 'object',
   apiName: 'PrivateMessage',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'messageId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PrivateMessage',

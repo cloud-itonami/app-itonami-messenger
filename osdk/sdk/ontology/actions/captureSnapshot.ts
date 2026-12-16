@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capturedAt: {
+      displayName: 'CapturedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +34,12 @@ export namespace captureSnapshot {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,35 +53,35 @@ export namespace captureSnapshot {
       nullable: false;
       type: 'string';
     };
-    isArchiving: {
-      displayName: 'IsArchiving';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastSnapshotAt: {
-      displayName: 'LastSnapshotAt';
+    isImmutable: {
+      displayName: 'IsImmutable';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'boolean';
     };
-    snapshotHostId: {
-      displayName: 'SnapshotHostId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordCount: {
+      displayName: 'RecordCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotLabel: {
+      displayName: 'SnapshotLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    snapshotVersion: {
-      displayName: 'SnapshotVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    storageUsedBytes: {
-      displayName: 'StorageUsedBytes';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +98,32 @@ export namespace captureSnapshot {
   };
 
   /**
-   * Takes a point-in-time snapshot of message state for audit and revocation tracking.
+   * Captures a point-in-time immutable snapshot of messenger session state.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isArchiving?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isImmutable: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastSnapshotAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly snapshotHostId: ActionParam.PrimitiveType<'string'>;
+    readonly recordCount?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly snapshotVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storageUsedBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly snapshotLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace captureSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Takes a point-in-time snapshot of message state for audit and revocation tracking.
+     * Captures a point-in-time immutable snapshot of messenger session state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureSnapshot.Params,
@@ -124,28 +148,31 @@ export namespace captureSnapshot {
 }
 
 /**
- * Takes a point-in-time snapshot of message state for audit and revocation tracking.
+ * Captures a point-in-time immutable snapshot of messenger session state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isArchiving]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastSnapshotAt
- * @param {ActionParam.PrimitiveType<"string">} snapshotHostId
- * @param {ActionParam.PrimitiveType<"integer">} snapshotVersion
- * @param {ActionParam.PrimitiveType<"integer">} storageUsedBytes
+ * @param {ActionParam.PrimitiveType<"boolean">} isImmutable
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [recordCount]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} snapshotLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureSnapshot extends ActionDefinition<captureSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureSnapshot';
-    description: 'Takes a point-in-time snapshot of message state for audit and revocation tracking.';
+    description: 'Captures a point-in-time immutable snapshot of messenger session state.';
     displayName: 'Capture Snapshot';
     modifiedEntities: {
       SnapshotHost: {

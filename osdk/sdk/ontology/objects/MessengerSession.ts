@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PrivateMessage } from './PrivateMessage.js';
+import type { SnapshotHost } from './SnapshotHost.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +20,35 @@ import type {
 
 export namespace MessengerSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'messageCount'
-    | 'participantAid'
-    | 'participantBid'
-    | 'sessionId'
+    | 'ontologyVerificationState'
+    | 'participantCount'
+    | 'repositoryAnchorId'
+    | 'sessionKeyDigest'
+    | 'sessionLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly messages: PrivateMessage.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly snapshotHosts: SnapshotHost.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,6 +61,12 @@ export namespace MessengerSession {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -67,27 +88,33 @@ export namespace MessengerSession {
     /**
      *   property status: active
      *
-     *   display name: 'MessageCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly messageCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParticipantAid'
+     *   display name: 'ParticipantCount'
      */
-    readonly participantAid: $PropType['string'] | undefined;
+    readonly participantCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParticipantBid'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly participantBid: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionId'
+     *   display name: 'SessionKeyDigest'
      */
-    readonly sessionId: $PropType['string'];
+    readonly sessionKeyDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionLabel'
+     */
+    readonly sessionLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +148,16 @@ export interface MessengerSession extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MessengerSession';
-  primaryKeyApiName: 'sessionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MessengerSession.ObjectSet;
     props: MessengerSession.Props;
     linksType: MessengerSession.Links;
     strictProps: MessengerSession.StrictProps;
-    requiredProps: 'sessionId';
+    requiredProps: 'entityId';
     apiName: 'MessengerSession';
-    description: 'A persistent session representing an authenticated messaging context between participants.';
+    description: 'A governed session record that binds two participants for private message exchange.';
     displayName: 'Messenger Session';
     icon: {
       type: 'blueprint';
@@ -139,18 +166,27 @@ export interface MessengerSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       messages: $ObjectMetadata.Link<PrivateMessage, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      snapshotHosts: $ObjectMetadata.Link<SnapshotHost, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sessionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,6 +199,12 @@ export interface MessengerSession extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +226,33 @@ export interface MessengerSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MessageCount'
+       *   display name: 'OntologyVerificationState'
        */
-      messageCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParticipantAid'
+       *   display name: 'ParticipantCount'
        */
-      participantAid: $PropertyDef<'string', 'nullable', 'single'>;
+      participantCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParticipantBid'
+       *   display name: 'RepositoryAnchorId'
        */
-      participantBid: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionId'
+       *   display name: 'SessionKeyDigest'
        */
-      sessionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      sessionKeyDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionLabel'
+       */
+      sessionLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +268,7 @@ export interface MessengerSession extends $ObjectTypeDefinition {
     };
     rid: 'ri.MessengerSession';
     status: 'ACTIVE';
-    titleProperty: 'sessionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +278,7 @@ export const MessengerSession = {
   type: 'object',
   apiName: 'MessengerSession',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sessionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MessengerSession',

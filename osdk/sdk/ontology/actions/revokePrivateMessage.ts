@@ -11,17 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokePrivateMessage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
+    deliveryConfidence: {
+      displayName: 'DeliveryConfidence';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,22 +53,22 @@ export namespace revokePrivateMessage {
       nullable: false;
       type: 'string';
     };
-    hostId: {
-      displayName: 'HostId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     isRevoked: {
       displayName: 'IsRevoked';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    messageId: {
-      displayName: 'MessageId';
+    messageDigest: {
+      displayName: 'MessageDigest';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     payloadSizeBytes: {
@@ -59,35 +77,17 @@ export namespace revokePrivateMessage {
       nullable: true;
       type: 'integer';
     };
-    recipientId: {
-      displayName: 'RecipientId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    senderId: {
-      displayName: 'SenderId';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     sentAt: {
       displayName: 'SentAt';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    sessionId: {
-      displayName: 'SessionId';
-      multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    snapshotHostId: {
-      displayName: 'SnapshotHostId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -104,34 +104,34 @@ export namespace revokePrivateMessage {
   };
 
   /**
-   * Marks a private message as revoked, triggering snapshot-based revocation propagation.
+   * Marks a private message as revoked, preventing further delivery to registered hosts.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly deliveryConfidence?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hostId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isRevoked: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly messageDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly messageId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly payloadSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly recipientId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly senderId: ActionParam.PrimitiveType<'string'>;
-
-    readonly sentAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly sessionId: ActionParam.PrimitiveType<'string'>;
-
-    readonly snapshotHostId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sentAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +141,7 @@ export namespace revokePrivateMessage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a private message as revoked, triggering snapshot-based revocation propagation.
+     * Marks a private message as revoked, preventing further delivery to registered hosts.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokePrivateMessage.Params,
@@ -156,32 +156,32 @@ export namespace revokePrivateMessage {
 }
 
 /**
- * Marks a private message as revoked, triggering snapshot-based revocation propagation.
+ * Marks a private message as revoked, preventing further delivery to registered hosts.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} [deliveryConfidence]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [hostId]
- * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
- * @param {ActionParam.PrimitiveType<"string">} messageId
+ * @param {ActionParam.PrimitiveType<"boolean">} isRevoked
+ * @param {ActionParam.PrimitiveType<"string">} messageDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} [payloadSizeBytes]
- * @param {ActionParam.PrimitiveType<"string">} recipientId
- * @param {ActionParam.PrimitiveType<"string">} senderId
- * @param {ActionParam.PrimitiveType<"timestamp">} [sentAt]
- * @param {ActionParam.PrimitiveType<"string">} sessionId
- * @param {ActionParam.PrimitiveType<"string">} [snapshotHostId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} sentAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokePrivateMessage extends ActionDefinition<revokePrivateMessage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokePrivateMessage';
-    description: 'Marks a private message as revoked, triggering snapshot-based revocation propagation.';
+    description: 'Marks a private message as revoked, preventing further delivery to registered hosts.';
     displayName: 'Revoke Private Message';
     modifiedEntities: {
       PrivateMessage: {

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PrivateMessage } from './PrivateMessage.js';
+import type { BrowserDeliveryHost } from './BrowserDeliveryHost.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,31 @@ import type {
 
 export namespace PasskeySeal {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isValid'
-    | 'messageId'
-    | 'sealAlgorithm'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sealDigest'
     | 'sealedAt'
-    | 'sealId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly message: $SingleLinkAccessor<PrivateMessage>;
+    readonly host: $SingleLinkAccessor<BrowserDeliveryHost>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,6 +54,12 @@ export namespace PasskeySeal {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -67,27 +81,27 @@ export namespace PasskeySeal {
     /**
      *   property status: active
      *
-     *   display name: 'MessageId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly messageId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SealAlgorithm'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sealAlgorithm: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealDigest'
+     */
+    readonly sealDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SealedAt'
      */
     readonly sealedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SealId'
-     */
-    readonly sealId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -121,16 +135,16 @@ export interface PasskeySeal extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PasskeySeal';
-  primaryKeyApiName: 'sealId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PasskeySeal.ObjectSet;
     props: PasskeySeal.Props;
     linksType: PasskeySeal.Links;
     strictProps: PasskeySeal.StrictProps;
-    requiredProps: 'sealId';
+    requiredProps: 'entityId';
     apiName: 'PasskeySeal';
-    description: 'A cryptographic seal applied to a message using a passkey for authentication and integrity.';
+    description: 'A cryptographic seal artifact that binds a passkey credential to a delivery host for authenticated message delivery.';
     displayName: 'Passkey Seal';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface PasskeySeal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      message: $ObjectMetadata.Link<PrivateMessage, false>;
+      host: $ObjectMetadata.Link<BrowserDeliveryHost, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sealId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,6 +183,12 @@ export interface PasskeySeal extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +210,27 @@ export interface PasskeySeal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MessageId'
+       *   display name: 'OntologyVerificationState'
        */
-      messageId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SealAlgorithm'
+       *   display name: 'RepositoryAnchorId'
        */
-      sealAlgorithm: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealDigest'
+       */
+      sealDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SealedAt'
        */
       sealedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SealId'
-       */
-      sealId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +246,7 @@ export interface PasskeySeal extends $ObjectTypeDefinition {
     };
     rid: 'ri.PasskeySeal';
     status: 'ACTIVE';
-    titleProperty: 'sealId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +256,7 @@ export const PasskeySeal = {
   type: 'object',
   apiName: 'PasskeySeal',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sealId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PasskeySeal',
